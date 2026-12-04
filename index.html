@@ -5,49 +5,68 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Uber Argentino</title>
 <style>
-:root{--bg:#14110d;--card:#221d16;--line:#3a3226;--tx:#f4ecd8;--mut:#a89a7c;--ac:#f2b632;--ok:#6fcf8a;--bad:#ff6b5b}
+:root{--bg:#0b0b0b;--card:#1b1b1b;--line:#2f2f2f;--tx:#f5f5f5;--mut:#9a9a9a;--ac:#06c167;--bad:#ff5a4d;--warn:#f5b301}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Trebuchet MS",Verdana,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .wrap{max-width:560px;margin:0 auto;padding:10px 10px 30px}
-h1{font-size:20px;margin:4px 0 8px;letter-spacing:.5px}
+h1{font-size:20px;margin:4px 0 8px}
 h1 span{color:var(--ac)}
-.hud{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:bold}
+.hud{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:700}
 .hud .grow{flex:1}
-.bar{height:10px;background:#0c0a07;border-radius:6px;overflow:hidden;margin-top:4px}
-.bar i{display:block;height:100%;background:var(--ok);width:100%;transition:width .15s}
-.small{font-size:12px;color:var(--mut);font-weight:normal}
+.bar{height:8px;background:#000;border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--ac);width:100%;transition:width .15s}
+.small{font-size:12px;color:var(--mut);font-weight:400}
+.sub{margin:6px 2px;font-size:12px;color:var(--mut);line-height:1.5}
+.chip{display:inline-block;background:var(--warn);color:#000;border-radius:10px;padding:1px 7px;font-weight:700;margin-left:4px}
+#tripcard{margin:8px 0}
+.offer{background:#fff;color:#000;border-radius:14px;padding:12px}
+.offer .oh{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}
+.offer .big{font-size:26px;font-weight:800;margin:6px 0 2px}
+.offer .small{color:#555}
+.offer .btns{display:flex;gap:8px;margin-top:10px}
+.offer .btns button{flex:1;padding:13px;border-radius:10px;border:0;font-size:15px;font-weight:700}
+.b-no{background:#e8e8e8;color:#000}.b-yes{background:#000;color:#fff}
+.b-yes:disabled{background:#999}
+.active{background:var(--card);border:1px solid var(--ac);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px}
+.active .t{flex:1}
+.active button{background:none;border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:8px 10px}
+.idle{background:var(--card);border-radius:14px;padding:12px;text-align:center;color:var(--mut);font-size:14px}
 #msg{min-height:38px;margin:8px 0;padding:8px 10px;border-left:4px solid var(--ac);background:var(--card);border-radius:0 8px 8px 0;font-size:14px}
-canvas{display:block;width:100%;height:auto;border-radius:10px;border:2px solid var(--line);background:#000}
+canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid var(--line);background:#000}
 .pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:12px 0}
 .pad button{font-size:24px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px}
 .pad button:active{background:var(--ac);color:#000}
 .up{grid-column:2}.lf{grid-column:1;grid-row:2}.dn{grid-column:2;grid-row:2}.rt{grid-column:3;grid-row:2}
-.tabs{display:flex;gap:6px;margin:6px 0}
-.tabs button{flex:1;padding:10px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;font-size:14px}
-.tabs button.on{background:var(--ac);color:#000;font-weight:bold}
+.tabs{display:flex;gap:5px;margin:6px 0}
+.tabs button{flex:1;padding:10px 2px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;font-size:12px}
+.tabs button.on{background:#fff;color:#000;font-weight:700}
 .panel{display:none}.panel.on{display:block}
 .row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px}
 .row .t{flex:1}.row .t b{display:block}
-.row button{padding:9px 12px;border-radius:8px;border:0;background:var(--ac);color:#000;font-weight:bold;min-width:92px}
-.row button:disabled{background:#4a4234;color:#8a7d63}
+.row button{padding:9px 12px;border-radius:8px;border:0;background:#fff;color:#000;font-weight:700;min-width:92px}
+.row button:disabled{background:#3a3a3a;color:#777}
 .row.cur{border-color:var(--ac)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)}
+.stats b{display:block;font-size:17px;color:var(--tx)}
 .info p{font-size:14px;line-height:1.5;margin:6px 0}
 .reset{background:none;border:1px solid var(--bad);color:var(--bad);padding:8px 12px;border-radius:8px;margin-top:8px}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🚕 Uber <span>Argentino</span></h1>
+  <h1>Uber <span>Argentino</span></h1>
 
   <div class="hud">
     <div>💰 <span id="money">$0</span></div>
     <div class="grow">⛽ <span class="small" id="fuelTxt"></span><div class="bar"><i id="fuel"></i></div></div>
-    <div>🚕 <span id="trips">0</span></div>
+    <div>🚗 <span id="trips">0</span></div>
   </div>
-  <div class="small" style="margin:4px 2px" id="sub"></div>
+  <div class="sub"><div id="sub1"></div><div id="sub2"></div></div>
 
-  <div id="msg">Tocá una flecha (o usá WASD / flechas del teclado) para arrancar.</div>
+  <div id="tripcard"></div>
+  <div id="msg">Tocá una flecha (o usá WASD) para moverte. Aceptá una solicitud para empezar.</div>
 
   <canvas id="c" width="520" height="520"></canvas>
 
@@ -61,49 +80,55 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="tabs">
     <button class="on" data-p="taller">🔧 Taller</button>
     <button data-p="prov">🗺️ Provincias</button>
-    <button data-p="info">ℹ️ Cómo se juega</button>
+    <button data-p="act">📊 Actividad</button>
+    <button data-p="info">ℹ️ Ayuda</button>
   </div>
   <div id="taller" class="panel on"></div>
   <div id="prov" class="panel"></div>
+  <div id="act" class="panel"></div>
   <div id="info" class="panel info">
-    <p>🧍 Pasá por el pasajero, después llevalo al 📍 destino. Cuanto más rápido y directo, más propina.</p>
-    <p>⛽ Pasá por la estación (centro del mapa) para cargar nafta. Si te quedás sin nafta, te lleva la grúa y te cobra.</p>
-    <p>📈 Todo sube con la inflación: la nafta y las tarifas aumentan viaje a viaje.</p>
-    <p>🔧 Mejorá el auto en el Taller y desbloqueá provincias ganando plata en total.</p>
-    <p>⌨️ Controles: flechas o WASD. Barra espaciadora para pausar. El progreso se guarda solo en tu navegador.</p>
+    <p>📲 Te llegan solicitudes: mirá la categoría, la distancia y lo que ganás. Podés <b>Aceptar</b> o <b>Rechazar</b>.</p>
+    <p>🧍 Pasá por el pasajero y llevalo al 📍 destino. Cuidado con los otros autos: si chocás, pagás la reparación y baja tu calificación.</p>
+    <p>⭐ Los pasajeros te califican según tu velocidad, tus choques y un poco de suerte. Con buena calificación y más viajes subís de nivel (Blue, Gold, Platino, Diamante) y Uber te cobra menos comisión.</p>
+    <p>⚡ La tarifa sube en hora pico (7 a 9 y 18 a 21) y de noche (23 a 5). Uber Comfort y Black pagan más, pero necesitan Comodidad nivel 3 y 6 en el Taller.</p>
+    <p>⛽ La estación está en el centro del mapa. Si te quedás sin nafta, viene la grúa y te cobra.</p>
+    <p>⌨️ Flechas o WASD para manejar, espacio para pausar. El progreso se guarda solo en tu navegador.</p>
     <button class="reset" id="reset">Borrar progreso y empezar de nuevo</button>
   </div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
-const N = 13, T = 40;
+const N = 13, T = 40, W = N * T;
 const isRoad = (x, y) => x % 3 === 0 || y % 3 === 0;
 const ok = (x, y) => x >= 0 && y >= 0 && x < N && y < N && isRoad(x, y);
-const STATION = { x: 6, y: 6 };
+const ST = { x: 6, y: 6 };
 const MAXLV = 8;
 
 const PROV = [
-  { n: "Buenos Aires", m: 1,   g: 1,   unlock: 0,       c: "#2b3a4a" },
-  { n: "Córdoba",      m: 1.3, g: 1.05, unlock: 15000,   c: "#3a3a2b" },
-  { n: "Santa Fe",     m: 1.6, g: 1.1,  unlock: 45000,   c: "#2b4a3a" },
-  { n: "Mendoza",      m: 2,   g: 1.15, unlock: 110000,  c: "#4a2b3a" },
-  { n: "Tucumán",      m: 2.5, g: 1.2,  unlock: 250000,  c: "#4a3d2b" },
-  { n: "Salta",        m: 3.1, g: 1.25, unlock: 500000,  c: "#3d2b4a" },
-  { n: "Neuquén",      m: 3.8, g: 1.3,  unlock: 1000000, c: "#2b4a4a" },
-  { n: "Ushuaia",      m: 4.6, g: 1.4,  unlock: 2000000, c: "#34404d" }
+  { n: "Buenos Aires", m: 1,   g: 1,    unlock: 0 },
+  { n: "Córdoba",      m: 1.3, g: 1.05, unlock: 15000 },
+  { n: "Santa Fe",     m: 1.6, g: 1.1,  unlock: 45000 },
+  { n: "Mendoza",      m: 2,   g: 1.15, unlock: 110000 },
+  { n: "Tucumán",      m: 2.5, g: 1.2,  unlock: 250000 },
+  { n: "Salta",        m: 3.1, g: 1.25, unlock: 500000 },
+  { n: "Neuquén",      m: 3.8, g: 1.3,  unlock: 1000000 },
+  { n: "Ushuaia",      m: 4.6, g: 1.4,  unlock: 2000000 }
 ];
 const UPS = {
-  motor:   { n: "Motor",       i: "🏎️", d: "Más velocidad" },
-  tank:    { n: "Tanque",      i: "🛢️", d: "+15 de capacidad" },
-  eff:     { n: "Eficiencia",  i: "🌿", d: "Gasta menos nafta" },
-  comfort: { n: "Comodidad",   i: "🪑", d: "Más propinas" }
+  motor:   { n: "Motor",      i: "🏎️", d: "Más velocidad" },
+  tank:    { n: "Tanque",     i: "🛢️", d: "+15 de capacidad" },
+  eff:     { n: "Eficiencia", i: "🌿", d: "Gasta menos nafta" },
+  comfort: { n: "Comodidad",  i: "🪑", d: "Más propinas. Nivel 3 = Comfort, nivel 6 = Black" }
 };
-const QUOTES = ["¡Dale, que llego tarde!", "¿Tenés mate para compartir?", "Pará acá, che.", "Qué lindo auto, ¿es tuyo?", "Ojo con el pozo, maestro.", "¿Me das un cargador?"];
+const CATS = [{ n: "UberX", m: 1, need: 0 }, { n: "Uber Comfort", m: 1.25, need: 3 }, { n: "Uber Black", m: 1.6, need: 6 }];
+const TIERS = [{ n: "Blue", t: 0, r: 0, c: 0.25 }, { n: "Gold", t: 50, r: 4.7, c: 0.23 }, { n: "Platino", t: 150, r: 4.8, c: 0.21 }, { n: "Diamante", t: 400, r: 4.85, c: 0.19 }];
+const NAMES = ["Lucía", "Martín", "Camila", "Joaquín", "Sofía", "Mateo", "Valentina", "Nicolás", "Agustina", "Tomás", "Florencia", "Facundo"];
+const QUOTES = ["¡Dale, que llego tarde!", "¿Tenés mate para compartir?", "Buenas, ¿vamos por el centro?", "Qué lindo auto, ¿es tuyo?", "Ojo con el pozo, maestro.", "¿Me das un cargador?"];
 
-const defaults = () => ({ money: 2000, fuel: 40, trips: 0, total: 0, prov: 0, infl: 1, up: { motor: 0, tank: 0, eff: 0, comfort: 0 } });
-function load() { try { const s = JSON.parse(localStorage.getItem("uberAR")); if (s) { const d = defaults(); return Object.assign(d, s, { up: Object.assign(d.up, s.up || {}) }); } } catch (e) {} return defaults(); }
-function save() { try { localStorage.setItem("uberAR", JSON.stringify(S)); } catch (e) {} }
+const defaults = () => ({ money: 2000, fuel: 40, trips: 0, total: 0, prov: 0, infl: 1, min: 480, day: 1, dayEarn: 0, rt: [5, 5, 5, 5, 5], offers: 0, acc: 0, cancels: 0, hist: [], up: { motor: 0, tank: 0, eff: 0, comfort: 0 } });
+function load() { try { const s = JSON.parse(localStorage.getItem("uberAR2")); if (s) { const d = defaults(); return Object.assign(d, s, { up: Object.assign(d.up, s.up || {}) }); } } catch (e) {} return defaults(); }
+function save() { try { localStorage.setItem("uberAR2", JSON.stringify(S)); } catch (e) {} }
 let S = load();
 
 const stepMs = () => Math.max(110, 300 - S.up.motor * 25);
@@ -111,23 +136,86 @@ const cap = () => 40 + S.up.tank * 15;
 const cons = () => 0.5 * Math.pow(0.9, S.up.eff);
 const tipPct = () => 0.1 + S.up.comfort * 0.08;
 const gasPrice = () => Math.round(40 * PROV[S.prov].g * S.infl);
-const fareFor = dist => Math.round(dist * 150 * PROV[S.prov].m * Math.pow(S.infl, 0.8));
 const upCost = k => Math.round(2500 * Math.pow(1.7, S.up[k]));
 const fmt = n => Math.round(n).toLocaleString("es-AR");
+const avg = () => S.rt.reduce((a, b) => a + b, 0) / S.rt.length;
+const tier = () => { let t = TIERS[0]; for (const x of TIERS) if (S.trips >= x.t && avg() >= x.r) t = x; return t; };
+const clock = () => { const h = Math.floor(S.min / 60) % 24, m = Math.floor(S.min % 60); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
+function surge() {
+  const h = Math.floor(S.min / 60) % 24;
+  if ((h >= 7 && h < 9) || (h >= 18 && h < 21)) return { m: 1.4, l: "Hora pico" };
+  if (h >= 23 || h < 5) return { m: 1.3, l: "Nocturno" };
+  return { m: 1, l: "" };
+}
 
 const car = { x: 3, y: 3, rx: 3, ry: 3, dir: null, want: null, ang: 0 };
-let trip = null, paused = false;
-
-function rndRoad() { let x, y; do { x = Math.floor(Math.random() * N); y = Math.floor(Math.random() * N); } while (!isRoad(x, y) || (x === STATION.x && y === STATION.y)); return { x, y }; }
+let trip = null, offer = null, paused = false, npcs = [];
 const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-function newTrip() {
-  let p, d, guard = 0;
-  do { p = rndRoad(); } while (dist(p, car) < 3 && guard++ < 50);
-  guard = 0;
-  do { d = rndRoad(); } while (dist(p, d) < 5 && guard++ < 50);
-  trip = { stage: "pickup", p, d, dist: dist(p, d), steps: 0 };
-}
+function rndRoad() { let x, y; do { x = Math.floor(Math.random() * N); y = Math.floor(Math.random() * N); } while (!isRoad(x, y) || (x === ST.x && y === ST.y)); return { x, y }; }
+const npcAt = (x, y) => npcs.find(n => n.x === x && n.y === y);
 function setMsg(t) { $("msg").textContent = t; }
+
+function spawnNpcs() {
+  const cols = ["#c0392b", "#2980b9", "#27ae60", "#8e44ad", "#e67e22", "#d5d8dc"];
+  npcs = [];
+  for (let i = 0; i < 6; i++) { let p; do { p = rndRoad(); } while (dist(p, car) < 4 || npcAt(p.x, p.y)); npcs.push({ x: p.x, y: p.y, rx: p.x, ry: p.y, ang: 0, dir: null, col: cols[i] }); }
+}
+function moveNpcs() {
+  for (const n of npcs) {
+    const all = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const free = d => { const x = n.x + d[0], y = n.y + d[1]; return ok(x, y) && !(x === car.x && y === car.y) && !npcAt(x, y); };
+    let opts = all.filter(d => free(d) && !(n.dir && d[0] === -n.dir[0] && d[1] === -n.dir[1]));
+    if (!opts.length) opts = all.filter(free);
+    if (!opts.length) continue;
+    const straight = n.dir && opts.find(d => d[0] === n.dir[0] && d[1] === n.dir[1]);
+    const d = straight && Math.random() < 0.6 ? straight : opts[Math.floor(Math.random() * opts.length)];
+    n.dir = d; n.x += d[0]; n.y += d[1]; n.ang = Math.atan2(d[1], d[0]);
+  }
+}
+
+function newOffer() {
+  let p, d, g = 0;
+  do { p = rndRoad(); } while (dist(p, car) < 3 && g++ < 50);
+  g = 0;
+  do { d = rndRoad(); } while (dist(p, d) < 5 && g++ < 50);
+  const r = Math.random();
+  let cat = r < 0.7 ? 0 : r < 0.9 ? 1 : 2;
+  if (S.up.comfort < CATS[cat].need && Math.random() < 0.6) cat = 0;
+  const sg = surge(), dd = dist(p, d);
+  const fare = Math.round(dd * 150 * PROV[S.prov].m * Math.pow(S.infl, 0.8) * CATS[cat].m * sg.m);
+  offer = { p, d, dist: dd, cat, sg, fare, name: NAMES[Math.floor(Math.random() * NAMES.length)], pr: (4.3 + Math.random() * 0.7).toFixed(2) };
+  renderTrip();
+}
+
+function renderTrip() {
+  const el = $("tripcard");
+  if (trip) {
+    const go = trip.stage === "pickup" ? `Buscá a ${trip.name} 🧍` : `Llevá a ${trip.name} al 📍`;
+    el.innerHTML = `<div class="active"><div style="font-size:26px">🚗</div><div class="t"><b>${go}</b><div class="small">${CATS[trip.cat].n} · ${trip.dist} cuadras · ganás $${fmt(trip.fare * (1 - tier().c))}</div></div>${trip.stage === "pickup" ? `<button onclick="cancelTrip()">Cancelar</button>` : ""}</div>`;
+  } else if (offer) {
+    const c = CATS[offer.cat], locked = S.up.comfort < c.need;
+    const net = Math.round(offer.fare * (1 - tier().c));
+    el.innerHTML = `<div class="offer"><div class="oh"><span>${c.n}</span>${offer.sg.l ? `<span class="chip">⚡ ${offer.sg.l} x${offer.sg.m}</span>` : ""}</div>
+      <div>🧑 ${offer.name} · ⭐ ${offer.pr}</div>
+      <div class="big">$${fmt(net)}</div>
+      <div class="small">Tarifa $${fmt(offer.fare)} − comisión de Uber ${Math.round(tier().c * 100)}%</div>
+      <div class="small">Pasajero a <span id="od">${dist(car, offer.p)}</span> cuadras · viaje de ${offer.dist} cuadras</div>
+      ${locked ? `<div class="small" style="color:#b00">Necesitás Comodidad nivel ${c.need} para aceptarlo</div>` : ""}
+      <div class="btns"><button class="b-no" onclick="decline()">Rechazar</button><button class="b-yes" onclick="accept()" ${locked ? "disabled" : ""}>Aceptar</button></div></div>`;
+  } else el.innerHTML = `<div class="idle">Buscando solicitudes…</div>`;
+}
+window.accept = () => {
+  if (!offer || S.up.comfort < CATS[offer.cat].need) return;
+  S.offers++; S.acc++;
+  trip = Object.assign({ stage: "pickup", steps: 0, crashes: 0 }, offer); offer = null;
+  setMsg(`Aceptaste el viaje de ${trip.name}. Andá a buscarlo (🧍).`);
+  renderTrip(); save();
+};
+window.decline = () => { S.offers++; offer = null; newOffer(); setMsg("Rechazaste la solicitud. Ojo: rechazar muchas baja tu tasa de aceptación."); save(); };
+window.cancelTrip = () => {
+  S.cancels++; S.rt.push(3); if (S.rt.length > 20) S.rt.shift();
+  trip = null; newOffer(); setMsg("Cancelaste el viaje: el pasajero te puso 3 estrellas."); save(); hud(); panels();
+};
 
 function step() {
   const w = car.want, c = car.dir;
@@ -136,17 +224,31 @@ function step() {
   else if (c && ok(car.x + c[0], car.y + c[1])) d = c;
   car.dir = d;
   if (!d) return;
-  car.x += d[0]; car.y += d[1];
+  const nx = car.x + d[0], ny = car.y + d[1];
   car.ang = Math.atan2(d[1], d[0]);
+  if (npcAt(nx, ny)) { crash(); return; }
+  car.x = nx; car.y = ny;
   S.fuel -= cons();
-  trip.steps++;
+  S.min += 2;
+  if (S.min >= 1440) { S.min -= 1440; S.day++; S.dayEarn = 0; setMsg("🌅 Empezó un nuevo día."); }
+  if (trip) trip.steps++;
+  moveNpcs();
   events();
   if (S.fuel <= 0) tow();
+  if (offer) { const o = $("od"); if (o) o.textContent = dist(car, offer.p); }
   hud();
 }
 
+function crash() {
+  const fine = Math.min(S.money, Math.round(400 * S.infl));
+  S.money -= fine; car.dir = null; car.want = null;
+  if (trip) trip.crashes++;
+  setMsg(`💥 Chocaste. Reparación: $${fmt(fine)}. Los pasajeros no lo perdonan.`);
+  hud(); save();
+}
+
 function events() {
-  if (car.x === STATION.x && car.y === STATION.y) {
+  if (car.x === ST.x && car.y === ST.y) {
     const need = cap() - S.fuel, unit = gasPrice();
     const buy = Math.min(need, S.money / unit);
     if (buy > 0.5) {
@@ -156,24 +258,35 @@ function events() {
       save(); panels();
     }
   }
+  if (!trip) return;
   if (trip.stage === "pickup" && car.x === trip.p.x && car.y === trip.p.y) {
     trip.stage = "ride"; trip.steps = 0;
-    setMsg(`🧍 "${QUOTES[Math.floor(Math.random() * QUOTES.length)]}" Llevalo al 📍 (${trip.dist} cuadras).`);
-  } else if (trip.stage === "ride" && car.x === trip.d.x && car.y === trip.d.y) {
-    const fare = fareFor(trip.dist);
-    const fast = trip.steps <= trip.dist * 1.3 + 1;
-    const tip = fast ? Math.round(fare * tipPct()) : 0;
-    S.money += fare + tip; S.total += fare + tip; S.trips++;
-    S.infl *= 1.008;
-    setMsg(`✅ Viaje terminado: +$${fmt(fare)}${tip ? ` y $${fmt(tip)} de propina por ser rápido` : " (sin propina, tardaste)"}.`);
-    newTrip(); save(); panels();
-  }
+    setMsg(`🧍 ${trip.name}: "${QUOTES[Math.floor(Math.random() * QUOTES.length)]}"`);
+    renderTrip();
+  } else if (trip.stage === "ride" && car.x === trip.d.x && car.y === trip.d.y) finish();
+}
+
+function finish() {
+  const comm = tier().c, net = Math.round(trip.fare * (1 - comm));
+  const fast = trip.steps <= trip.dist * 1.3 + 1, slow = trip.steps > trip.dist * 1.6 + 2;
+  let stars = 5;
+  if (slow) stars--;
+  stars -= Math.min(2, trip.crashes);
+  if (Math.random() < 0.08) stars--;
+  stars = Math.max(1, stars);
+  const tip = stars === 5 && fast ? Math.round(trip.fare * tipPct()) : 0;
+  S.rt.push(stars); if (S.rt.length > 20) S.rt.shift();
+  S.money += net + tip; S.total += net + tip; S.dayEarn += net + tip; S.trips++;
+  S.infl *= 1.008;
+  S.hist.unshift({ n: trip.name, net, tip, stars, cat: trip.cat }); S.hist = S.hist.slice(0, 10);
+  setMsg(`✅ ${trip.name} te dio ${stars}★. Tarifa $${fmt(trip.fare)} − comisión ${Math.round(comm * 100)}% = $${fmt(net)}${tip ? ` + propina $${fmt(tip)}` : ""}.`);
+  trip = null; newOffer(); save(); panels();
 }
 
 function tow() {
   const fine = Math.min(S.money, 800);
   S.money -= fine; S.fuel = Math.min(cap(), 10);
-  car.x = STATION.x; car.y = STATION.y; car.rx = car.x; car.ry = car.y; car.dir = null; car.want = null;
+  car.x = ST.x; car.y = ST.y; car.rx = car.x; car.ry = car.y; car.dir = null; car.want = null;
   setMsg(`🛻 Te quedaste sin nafta. La grúa te cobró $${fmt(fine)} y te dejó en la estación.`);
   save(); panels();
 }
@@ -182,9 +295,11 @@ function hud() {
   $("money").textContent = "$" + fmt(S.money);
   $("trips").textContent = S.trips;
   $("fuel").style.width = Math.max(0, S.fuel / cap() * 100) + "%";
-  $("fuel").style.background = S.fuel / cap() < 0.25 ? "var(--bad)" : "var(--ok)";
+  $("fuel").style.background = S.fuel / cap() < 0.25 ? "var(--bad)" : "var(--ac)";
   $("fuelTxt").textContent = Math.max(0, Math.round(S.fuel)) + "/" + cap();
-  $("sub").textContent = `📍 ${PROV[S.prov].n} · nafta $${fmt(gasPrice())} · ganado en total $${fmt(S.total)}`;
+  const sg = surge();
+  $("sub1").textContent = `⭐ ${avg().toFixed(2)} · Nivel ${tier().n} · Hoy $${fmt(S.dayEarn)} (día ${S.day})`;
+  $("sub2").innerHTML = `📍 ${PROV[S.prov].n} · 🕗 ${clock()} · nafta $${fmt(gasPrice())}${sg.l ? ` <span class="chip">⚡ ${sg.l} x${sg.m}</span>` : ""}`;
 }
 
 function panels() {
@@ -196,6 +311,9 @@ function panels() {
     const open = S.total >= p.unlock;
     return `<div class="row ${i === S.prov ? "cur" : ""}"><div style="font-size:26px">${open ? "🗺️" : "🔒"}</div><div class="t"><b>${p.n}</b><span class="small">Tarifas x${p.m} · nafta x${p.g}${open ? "" : " · ganá $" + fmt(p.unlock) + " en total"}</span></div><button onclick="goProv(${i})" ${!open || i === S.prov ? "disabled" : ""}>${i === S.prov ? "Acá estás" : "Viajar"}</button></div>`;
   }).join("");
+  const accR = S.offers ? Math.round(S.acc / S.offers * 100) : 100, canR = S.acc ? Math.round(S.cancels / S.acc * 100) : 0;
+  $("act").innerHTML = `<div class="stats"><div>Calificación<b>⭐ ${avg().toFixed(2)}</b></div><div>Nivel<b>${tier().n}</b></div><div>Tasa de aceptación<b>${accR}%</b></div><div>Tasa de cancelación<b>${canR}%</b></div><div>Ganado hoy<b>$${fmt(S.dayEarn)}</b></div><div>Ganado en total<b>$${fmt(S.total)}</b></div></div>` +
+    (S.hist.length ? S.hist.map(h => `<div class="row"><div class="t"><b>${h.n} · ${CATS[h.cat].n}</b><span class="small">${"★".repeat(h.stars)}${h.tip ? " · propina $" + fmt(h.tip) : ""}</span></div><b>$${fmt(h.net)}</b></div>`).join("") : `<div class="idle">Todavía no hiciste viajes.</div>`);
 }
 window.buy = k => {
   const cost = upCost(k);
@@ -203,44 +321,89 @@ window.buy = k => {
   S.money -= cost; S.up[k]++;
   setMsg(`🔧 Mejoraste ${UPS[k].n} al nivel ${S.up[k]}.`);
   S.fuel = Math.min(S.fuel, cap());
-  save(); hud(); panels();
+  save(); hud(); panels(); renderTrip();
 };
 window.goProv = i => {
   if (S.total < PROV[i].unlock) return;
   S.prov = i; car.x = car.rx = 3; car.y = car.ry = 3; car.dir = null; car.want = null;
-  newTrip(); setMsg(`🧭 Llegaste a ${PROV[i].n}. Las tarifas son x${PROV[i].m}, pero la nafta también.`);
+  trip = null; offer = null; spawnNpcs(); buildMap(); newOffer();
+  setMsg(`🧭 Llegaste a ${PROV[i].n}. Las tarifas son x${PROV[i].m}, pero la nafta también.`);
   save(); hud(); panels();
 };
 
-// Dibujo
-const cv = $("c"), ctx = cv.getContext("2d");
-function draw() {
-  car.rx += (car.x - car.rx) * 0.35; car.ry += (car.y - car.ry) * 0.35;
-  const base = PROV[S.prov].c;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    if (isRoad(x, y)) {
-      ctx.fillStyle = "#4a4a4a"; ctx.fillRect(x * T, y * T, T, T);
-      ctx.fillStyle = "#6a6a6a";
-      if (y % 3 === 0 && x % 3 !== 0) ctx.fillRect(x * T + 6, y * T + T / 2 - 1, T - 12, 2);
-      if (x % 3 === 0 && y % 3 !== 0) ctx.fillRect(x * T + T / 2 - 1, y * T + 6, 2, T - 12);
-    } else {
-      ctx.fillStyle = base; ctx.fillRect(x * T, y * T, T, T);
-      ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(x * T + 6, y * T + 6, T - 12, T - 12);
+// ---------- Dibujo ----------
+const cv = $("c"), ctx = cv.getContext("2d"), mc = document.createElement("canvas");
+const PAL = ["#8c6a5a", "#6b7b8c", "#a38f6e", "#7a8a6b", "#8a6b7a", "#6f7f7a", "#9a7a5a", "#7a7a96"];
+function buildMap() {
+  mc.width = mc.height = W;
+  const g = mc.getContext("2d");
+  g.fillStyle = "#3a3a3f"; g.fillRect(0, 0, W, W);
+  g.strokeStyle = "#d9b93a"; g.lineWidth = 2; g.setLineDash([10, 8]);
+  for (let i = 0; i < N; i += 3) {
+    const c = i * T + T / 2;
+    g.beginPath(); g.moveTo(0, c); g.lineTo(W, c); g.stroke();
+    g.beginPath(); g.moveTo(c, 0); g.lineTo(c, W); g.stroke();
+  }
+  g.setLineDash([]);
+  for (let y = 0; y < N; y += 3) for (let x = 0; x < N; x += 3) {
+    g.fillStyle = "#3a3a3f"; g.fillRect(x * T, y * T, T, T);
+    g.fillStyle = "rgba(255,255,255,.55)";
+    for (let i = 0; i < 5; i++) {
+      const o = 6 + i * 7;
+      g.fillRect(x * T + o, y * T + 1, 4, 7); g.fillRect(x * T + o, y * T + T - 8, 4, 7);
+      g.fillRect(x * T + 1, y * T + o, 7, 4); g.fillRect(x * T + T - 8, y * T + o, 7, 4);
     }
   }
-  ctx.font = "26px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText("⛽", STATION.x * T + T / 2, STATION.y * T + T / 2);
-  if (trip) {
-    if (trip.stage === "pickup") ctx.fillText("🧍", trip.p.x * T + T / 2, trip.p.y * T + T / 2);
-    else ctx.fillText("📍", trip.d.x * T + T / 2, trip.d.y * T + T / 2);
+  const sz = 2 * T;
+  for (let by = 0; by < 4; by++) for (let bx = 0; bx < 4; bx++) {
+    const X = (bx * 3 + 1) * T, Y = (by * 3 + 1) * T;
+    g.fillStyle = "#a39e92"; g.fillRect(X, Y, sz, sz);
+    g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(X + 11, Y + 12, sz - 12, sz - 12);
+    g.fillStyle = PAL[(bx * 2 + by * 3 + S.prov * 2) % PAL.length]; g.fillRect(X + 8, Y + 8, sz - 16, sz - 16);
+    g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(X + 8, Y + 8, sz - 16, 6);
+    g.fillStyle = "rgba(210,230,245,.75)";
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) g.fillRect(X + 14 + c * 14, Y + 20 + r * 16, 8, 9);
+    g.fillStyle = "#3f7d3a";
+    [[X + 4, Y + 4], [X + sz - 4, Y + 4], [X + 4, Y + sz - 4], [X + sz - 4, Y + sz - 4]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 5, 0, 6.3); g.fill(); });
   }
-  ctx.save();
-  ctx.translate(car.rx * T + T / 2, car.ry * T + T / 2); ctx.rotate(car.ang);
-  ctx.fillStyle = "#f2b632"; ctx.fillRect(-14, -9, 28, 18);
-  ctx.fillStyle = "#1a1a1a"; ctx.fillRect(2, -7, 8, 14);
-  ctx.fillStyle = "#fff"; ctx.fillRect(12, -7, 2, 4); ctx.fillRect(12, 3, 2, 4);
+  g.font = "26px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("⛽", ST.x * T + T / 2, ST.y * T + T / 2);
+}
+
+function drawCar(x, y, ang, col, me) {
+  ctx.save(); ctx.translate(x * T + T / 2, y * T + T / 2); ctx.rotate(ang);
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(-13, -6, 30, 17);
+  ctx.fillStyle = col; ctx.fillRect(-15, -8, 30, 16);
+  ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(-7, -6, 13, 12);
+  ctx.fillStyle = "#bfe3f5"; ctx.fillRect(6, -6, 4, 12);
+  ctx.fillStyle = "#ffe27a"; ctx.fillRect(13, -7, 2, 4); ctx.fillRect(13, 3, 2, 4);
+  ctx.fillStyle = "#c0392b"; ctx.fillRect(-15, -7, 2, 4); ctx.fillRect(-15, 3, 2, 4);
+  if (me) { ctx.fillStyle = "#fff"; ctx.fillRect(-3, -3, 6, 6); }
   ctx.restore();
-  if (paused) { ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, 0, N * T, N * T); ctx.fillStyle = "#fff"; ctx.font = "bold 34px sans-serif"; ctx.fillText("PAUSA", N * T / 2, N * T / 2); }
+}
+function ring(p, col) {
+  const k = (Math.sin(Date.now() / 250) + 1) / 2;
+  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x * T + T / 2, p.y * T + T / 2, 12 + k * 6, 0, 6.3); ctx.stroke();
+}
+
+function draw() {
+  const lerp = o => { o.rx += (o.x - o.rx) * 0.35; o.ry += (o.y - o.ry) * 0.35; };
+  lerp(car); npcs.forEach(lerp);
+  ctx.drawImage(mc, 0, 0);
+  ctx.font = "24px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (offer) { ring(offer.p, "rgba(255,255,255,.8)"); ctx.fillText("🧍", offer.p.x * T + T / 2, offer.p.y * T + T / 2); }
+  if (trip && trip.stage === "pickup") { ring(trip.p, "#06c167"); ctx.fillText("🧍", trip.p.x * T + T / 2, trip.p.y * T + T / 2); }
+  if (trip && trip.stage === "ride") { ring(trip.d, "#06c167"); ctx.fillText("📍", trip.d.x * T + T / 2, trip.d.y * T + T / 2); }
+  npcs.forEach(n => drawCar(n.rx, n.ry, n.ang, n.col, false));
+  drawCar(car.rx, car.ry, car.ang, "#1b1b1b", true);
+  const a = 0.55 * (1 - Math.cos(2 * Math.PI * ((S.min / 60 - 13) / 24))) / 2;
+  if (a > 0.02) { ctx.fillStyle = `rgba(5,10,35,${a})`; ctx.fillRect(0, 0, W, W); }
+  if (a > 0.15) {
+    ctx.save(); ctx.translate(car.rx * T + T / 2, car.ry * T + T / 2); ctx.rotate(car.ang); ctx.globalCompositeOperation = "lighter";
+    const gr = ctx.createLinearGradient(14, 0, 110, 0); gr.addColorStop(0, "rgba(255,235,160,.35)"); gr.addColorStop(1, "rgba(255,235,160,0)");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(14, -4); ctx.lineTo(110, -34); ctx.lineTo(110, 34); ctx.lineTo(14, 4); ctx.fill(); ctx.restore();
+  }
+  if (paused) { ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, 0, W, W); ctx.fillStyle = "#fff"; ctx.font = "bold 34px sans-serif"; ctx.fillText("PAUSA", W / 2, W / 2); }
 }
 
 let last = 0;
@@ -249,7 +412,7 @@ function loop(t) {
   draw(); requestAnimationFrame(loop);
 }
 
-// Controles
+// ---------- Controles ----------
 const KEYS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
 addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
@@ -261,9 +424,14 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === b.dataset.p));
 }));
-$("reset").addEventListener("click", () => { if (confirm("¿Seguro? Se borra todo tu progreso.")) { S = defaults(); car.x = car.rx = 3; car.y = car.ry = 3; car.dir = null; car.want = null; newTrip(); save(); hud(); panels(); setMsg("Empezaste de cero. ¡A manejar!"); } });
+$("reset").addEventListener("click", () => {
+  if (confirm("¿Seguro? Se borra todo tu progreso.")) {
+    S = defaults(); car.x = car.rx = 3; car.y = car.ry = 3; car.dir = null; car.want = null;
+    trip = null; offer = null; spawnNpcs(); buildMap(); newOffer(); save(); hud(); panels(); setMsg("Empezaste de cero. ¡A manejar!");
+  }
+});
 
-newTrip(); hud(); panels(); requestAnimationFrame(loop);
+spawnNpcs(); buildMap(); newOffer(); hud(); panels(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
