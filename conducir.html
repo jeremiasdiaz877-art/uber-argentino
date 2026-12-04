@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Uber Argentino · Conducir</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none}
+#top{top:8px;left:50%;transform:translateX(-50%);width:min(92vw,520px)}
+#obj{background:rgba(0,0,0,.7);border-left:4px solid #06c167;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.35}
+#toast{margin-top:6px;background:rgba(255,255,255,.93);color:#000;border-radius:8px;padding:7px 10px;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s}
+#stats{top:8px;right:8px;background:rgba(0,0,0,.6);border-radius:8px;padding:6px 10px;font-size:12px;text-align:right;line-height:1.5}
+#pT{position:fixed;top:0;left:0;right:0;height:5vh;background:#0a0a0a;pointer-events:none}
+#pL,#pR{position:fixed;top:0;bottom:30vh;width:8vw;background:#0a0a0a;pointer-events:none}
+#pL{left:0;clip-path:polygon(0 0,100% 0,0 100%)}
+#pR{right:0;clip-path:polygon(0 0,100% 0,100% 100%)}
+#dash{position:fixed;left:0;right:0;bottom:0;height:30vh;min-height:150px;background:linear-gradient(#1c1c1c,#050505 45%);border-top:3px solid #2a2a2a;pointer-events:none;overflow:hidden}
+#wheel{position:absolute;left:14%;top:38%;width:min(36vw,240px);aspect-ratio:1;border-radius:50%;border:15px solid #141414;box-shadow:0 0 0 2px #333,inset 0 0 0 2px #222}
+#wheel::before{content:"";position:absolute;left:8%;right:8%;top:46%;height:8%;background:#141414}
+#wheel::after{content:"";position:absolute;left:46%;width:8%;top:50%;bottom:6%;background:#141414}
+#cluster{position:absolute;left:calc(14% + min(18vw,120px));top:5%;transform:translateX(-50%);text-align:center;background:#000;border:2px solid #2a2a2a;border-radius:12px;padding:4px 14px;min-width:96px}
+#spd{font-size:34px;font-weight:800;line-height:1}
+.u{font-size:11px;color:#888}
+#rpmbar{height:6px;background:#222;border-radius:4px;margin-top:3px;overflow:hidden}
+#rpm{display:block;height:100%;width:0;background:#06c167}
+#panel{position:absolute;right:3%;top:8%;width:min(44vw,260px);text-align:center}
+#gear{font-size:40px;font-weight:800;line-height:1;color:#f5b301}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:center;font-size:11px;color:#aaa;margin:6px 0}
+.b{height:7px;background:#222;border-radius:4px;overflow:hidden}
+.b i{display:block;height:100%;width:0}
+#bt{background:#06c167}#bb{background:#ff5a4d}
+#lights{font-size:11px;color:#777;display:flex;flex-direction:column;gap:2px}
+#lights .on{color:#ff5a4d;font-weight:700}
+#lights .ok{color:#06c167;font-weight:700}
+#nav{font-size:12px;margin-top:4px;color:#ddd}
+#arrow{display:inline-block;font-size:20px;color:#06c167}
+#start{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:10;padding:14px;overflow:auto}
+#start .card{max-width:460px;background:#171717;border:1px solid #333;border-radius:14px;padding:16px;font-size:14px;line-height:1.5}
+#start h2{margin:0 0 8px}
+#start button{width:100%;margin-top:10px;padding:14px;border-radius:10px;border:0;background:#06c167;color:#000;font-size:16px;font-weight:800}
+#start kbd{background:#333;border-radius:4px;padding:1px 6px;font-family:inherit}
+#touch{display:none;position:fixed;inset:0;pointer-events:none;z-index:5}
+@media (pointer:coarse){#touch{display:block}}
+#touch button{position:absolute;pointer-events:auto;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);color:#fff;border-radius:14px;font-size:14px;font-weight:700;touch-action:none}
+.tb1{left:8px;bottom:12px;width:70px;height:70px;font-size:26px!important}
+.tb2{left:86px;bottom:12px;width:70px;height:70px;font-size:26px!important}
+.tb3{right:8px;bottom:12px;width:90px;height:78px}
+.tb4{right:106px;bottom:12px;width:90px;height:78px}
+.tb5{right:8px;bottom:100px;width:56px;height:46px}
+.tb6{right:72px;bottom:100px;width:56px;height:46px}
+.tb7{right:136px;bottom:100px;width:56px;height:46px}
+.tb8{right:200px;bottom:100px;width:56px;height:46px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="pT"></div><div id="pL"></div><div id="pR"></div>
+
+<div class="hud" id="top"><div id="obj">Cargando…</div><div id="toast"></div></div>
+<div class="hud" id="stats"></div>
+
+<div id="dash">
+  <div id="wheel"></div>
+  <div id="cluster"><div id="spd">0</div><div class="u">km/h</div><div id="rpmbar"><i id="rpm"></i></div></div>
+  <div id="panel">
+    <div id="gear">N</div>
+    <div class="bars"><span>Acel.</span><div class="b"><i id="bt"></i></div><span>Freno</span><div class="b"><i id="bb"></i></div></div>
+    <div id="lights"><span id="lHB">Freno de mano: suelto</span><span id="lEN">Motor apagado (F)</span></div>
+    <div id="nav"><span id="arrow">▲</span> <span id="distTxt"></span></div>
+  </div>
+</div>
+
+<div id="touch">
+  <button class="tb1" data-hold="left">◀</button><button class="tb2" data-hold="right">▶</button>
+  <button class="tb3" data-hold="acc">ACELERAR</button><button class="tb4" data-hold="brk">FRENAR</button>
+  <button class="tb5" data-act="up">Marcha +</button><button class="tb6" data-act="down">Marcha −</button>
+  <button class="tb7" data-act="hb">Mano</button><button class="tb8" data-act="ig">Motor</button>
+</div>
+
+<div id="start"><div class="card">
+  <h2>🚕 Uber Argentino · Conducir</h2>
+  <p>Manejás desde adentro del auto. Cada viaje te pide <b>estacionar en paralelo</b> para subir y bajar al pasajero.</p>
+  <p><kbd>F</kbd> arrancar/apagar motor · <kbd>E</kbd> subir marcha · <kbd>Q</kbd> bajar marcha (R, N, 1 a 5)<br>
+  <kbd>W</kbd>/<kbd>↑</kbd> acelerar · <kbd>S</kbd>/<kbd>↓</kbd> frenar · <kbd>A</kbd> <kbd>D</kbd>/<kbd>←</kbd> <kbd>→</kbd> girar<br>
+  <kbd>Espacio</kbd> freno de mano · <kbd>M</kbd> sonido</p>
+  <p>Para salir: <b>F</b> (motor), <b>E</b> una vez para meter 1ª desde punto muerto (N), y acelerá despacio. Si metés 2ª o más con el auto casi parado, se te ahoga el motor.</p>
+  <button id="go">Empezar a manejar</button>
+  <p style="text-align:center;margin:10px 0 0"><a href="index.html" style="color:#06c167">Volver a la versión con mapa</a></p>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const P = 52, RW = 14, M = 5, LANE = 2.6, SPAN = M * P, BLK = 38;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
+// ---------- Escena ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9ec9ea);
+scene.fog = new THREE.Fog(0x9ec9ea, 40, 240);
+const cam = new THREE.PerspectiveCamera(72, 1, 0.1, 400);
+cam.rotation.order = "YXZ";
+function resize() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x667766, 0.85));
+const sun = new THREE.DirectionalLight(0xfff2d0, 0.7); sun.position.set(80, 120, 40); scene.add(sun);
+
+function mkTex(w, h, fn) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"));
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const roadTex = mkTex(128, 256, g => {
+  g.fillStyle = "#3a3a3f"; g.fillRect(0, 0, 128, 256);
+  g.fillStyle = "#d9b93a"; g.fillRect(58, 0, 4, 256); g.fillRect(66, 0, 4, 256);
+  g.fillStyle = "#ddd"; g.fillRect(26, 0, 3, 256); g.fillRect(99, 0, 3, 256);
+});
+const winTex = mkTex(64, 64, g => {
+  g.fillStyle = "#d8d2c6"; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = "#5b7a96"; g.fillRect(12, 12, 40, 34);
+  g.fillStyle = "#9fc0d8"; g.fillRect(12, 12, 40, 8);
+});
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshLambertMaterial({ color: 0x6b7f5a }));
+ground.rotation.x = -Math.PI / 2; ground.position.set(SPAN / 2, -0.02, SPAN / 2); scene.add(ground);
+
+const L = SPAN + 90;
+roadTex.repeat.set(1, L / 16);
+for (let k = 0; k <= M; k++) {
+  const m1 = new THREE.Mesh(new THREE.PlaneGeometry(RW, L), new THREE.MeshLambertMaterial({ map: roadTex }));
+  m1.rotation.x = -Math.PI / 2; m1.position.set(k * P, 0.01, SPAN / 2); scene.add(m1);
+  const m2 = m1.clone(); m2.rotation.set(-Math.PI / 2, 0, 0); m2.rotation.z = Math.PI / 2; m2.position.set(SPAN / 2, 0.012, k * P); scene.add(m2);
+}
+const asph = new THREE.MeshLambertMaterial({ color: 0x3a3a3f });
+const stripes = new THREE.InstancedMesh(new THREE.BoxGeometry(3.2, 0.02, 0.7), new THREE.MeshLambertMaterial({ color: 0xeeeeee }), (M + 1) * (M + 1) * 28);
+const dm = new THREE.Object3D(); let si = 0;
+for (let ix = 0; ix <= M; ix++) for (let iz = 0; iz <= M; iz++) {
+  const sq = new THREE.Mesh(new THREE.PlaneGeometry(RW, RW), asph);
+  sq.rotation.x = -Math.PI / 2; sq.position.set(ix * P, 0.02, iz * P); scene.add(sq);
+  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
+    const o = -5.4 + i * 1.8;
+    dm.rotation.set(0, 0, 0); dm.position.set(ix * P + s * (RW / 2 + 1.8), 0.03, iz * P + o); dm.updateMatrix(); stripes.setMatrixAt(si++, dm.matrix);
+    dm.rotation.set(0, Math.PI / 2, 0); dm.position.set(ix * P + o, 0.03, iz * P + s * (RW / 2 + 1.8)); dm.updateMatrix(); stripes.setMatrixAt(si++, dm.matrix);
+  }
+}
+scene.add(stripes);
+
+const blocks = [];
+const PAL = [0xb89c8a, 0x9aa8b8, 0xc2ae8a, 0xa2b08c, 0xb48c9c, 0x94a8a2, 0xc9b08a, 0xa0a0c0];
+for (let bx = 0; bx < M; bx++) for (let bz = 0; bz < M; bz++) {
+  const cx = (bx + 0.5) * P, cz = (bz + 0.5) * P, h = rnd(10, 38);
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(BLK, 0.3, BLK), new THREE.MeshLambertMaterial({ color: 0x9d9a92 }));
+  sw.position.set(cx, 0.15, cz); scene.add(sw);
+  const t = winTex.clone(); t.needsUpdate = true; t.repeat.set(4, Math.max(2, Math.round(h / 5)));
+  const b = new THREE.Mesh(new THREE.BoxGeometry(32, h, 32), new THREE.MeshLambertMaterial({ map: t, color: PAL[(bx * 3 + bz * 2) % PAL.length] }));
+  b.position.set(cx, 0.3 + h / 2, cz); scene.add(b);
+  blocks.push({ cx, cz, hw: 16 });
+}
+
+function mkCar(col) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 4.2), new THREE.MeshLambertMaterial({ color: col })); body.position.y = 0.55; g.add(body);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.55, 2.1), new THREE.MeshLambertMaterial({ color: 0x24313f })); cab.position.set(0, 1.18, -0.2); g.add(cab);
+  const wm = new THREE.MeshLambertMaterial({ color: 0x111111 }), wg = new THREE.CylinderGeometry(0.35, 0.35, 0.25, 10);
+  for (const sx of [-0.95, 0.95]) for (const sz of [-1.3, 1.3]) { const w = new THREE.Mesh(wg, wm); w.rotation.z = Math.PI / 2; w.position.set(sx, 0.35, sz); g.add(w); }
+  scene.add(g); return g;
+}
+
+// ---------- Estado ----------
+const GL = ["R", "N", "1", "2", "3", "4", "5"];
+const VMAX = [0, 5.5, 10, 15, 21, 28], MINS = [0, 0, 2.5, 5, 8, 11], ACCG = [0, 4.5, 3.6, 2.8, 2.2, 1.6];
+const NAMES = ["Lucía", "Martín", "Camila", "Joaquín", "Sofía", "Mateo", "Valentina", "Nicolás", "Agustina", "Tomás"];
+const defs = () => ({ money: 2000, rt: [5, 5, 5, 5, 5], trips: 0 });
+let S; try { S = Object.assign(defs(), JSON.parse(localStorage.getItem("uberAR3"))); } catch (e) { S = defs(); }
+const save = () => { try { localStorage.setItem("uberAR3", JSON.stringify(S)); } catch (e) {} };
+const fmt = n => Math.round(n).toLocaleString("es-AR");
+
+const pl = { x: P - LANE, z: 30, h: 0, speed: 0, steer: 0, gi: 1, engine: false, hb: false, thr: 0, brk: 0, cd: 0, shake: 0, parkT: 0 };
+const inp = { acc: 0, brk: 0, left: 0, right: 0 };
+let running = false, trip = null;
+
+// ---------- Tráfico ----------
+const ais = [];
+for (let i = 0; i < 14; i++) {
+  const axis = i % 2 ? "x" : "z", k = Math.floor(rnd(0, M + 1)), dir = Math.random() < 0.5 ? 1 : -1;
+  const lat = axis === "z" ? k * P + (dir > 0 ? -LANE : LANE) : k * P + (dir > 0 ? LANE : -LANE);
+  const ai = { axis, dir, lat, a: rnd(0, SPAN), v: 0, base: rnd(7, 11), hold: 0, g: mkCar([0xc0392b, 0x2980b9, 0x27ae60, 0x8e44ad, 0xe67e22, 0xd5d8dc, 0xf1c40f][i % 7]) };
+  ai.h = axis === "z" ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+  ais.push(ai);
+}
+const aiPos = ai => ai.axis === "z" ? { x: ai.lat, z: ai.a } : { x: ai.a, z: ai.lat };
+
+// ---------- Peatones ----------
+const peds = [];
+function mkPed(type) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.1, 8), new THREE.MeshLambertMaterial({ color: Math.floor(Math.random() * 0xffffff) })); body.position.y = 0.65;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), new THREE.MeshLambertMaterial({ color: 0xe0b090 })); head.position.y = 1.4;
+  g.add(body, head); scene.add(g);
+  const p = { g, type, down: 0, x: 0, z: 0, wait: 0, dir: 1, u: Math.random(), s: Math.random() * 140, sp: rnd(1.1, 1.5) };
+  if (type === "w") { p.bx = (Math.floor(rnd(0, M)) + 0.5) * P; p.bz = (Math.floor(rnd(0, M)) + 0.5) * P; }
+  else { p.cx = Math.floor(rnd(0, M + 1)) * P + (Math.random() < 0.5 ? -1 : 1) * (RW / 2 + 1.8); p.cz = Math.floor(rnd(0, M + 1)) * P; }
+  peds.push(p);
+}
+for (let i = 0; i < 14; i++) mkPed("w");
+for (let i = 0; i < 12; i++) mkPed("c");
+function updPeds(dt) {
+  for (const p of peds) {
+    if (p.down > 0) { p.down -= dt; if (p.down <= 0) { p.g.rotation.x = 0; p.g.position.y = 0; } else continue; }
+    if (p.type === "w") {
+      p.s = (p.s + p.sp * dt) % 140;
+      const seg = Math.floor(p.s / 35), f = p.s % 35;
+      const o = [[-17.5 + f, -17.5], [17.5, -17.5 + f], [17.5 - f, 17.5], [-17.5, 17.5 - f]][seg];
+      p.x = p.bx + o[0]; p.z = p.bz + o[1];
+    } else {
+      if (p.wait > 0) p.wait -= dt;
+      else { p.u += p.dir * p.sp / 17 * dt; if (p.u >= 1 || p.u <= 0) { p.u = Math.max(0, Math.min(1, p.u)); p.dir *= -1; p.wait = rnd(1, 4); } }
+      p.x = p.cx; p.z = p.cz - 8.5 + p.u * 17;
+    }
+    p.g.position.set(p.x, p.g.position.y, p.z);
+  }
+}
+
+// ---------- Estacionamientos y viaje ----------
+function mkBay(col) {
+  const g = new THREE.Group();
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.04, 6.5), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 })); pad.position.y = 0.06;
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 30, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.6 })); beam.position.y = 15;
+  g.add(pad, beam); g.visible = false; scene.add(g); return g;
+}
+const bayMeshA = mkBay(0x06c167), bayMeshB = mkBay(0x3aa0ff);
+function randBay() {
+  const axis = Math.random() < 0.5 ? "x" : "z", k = Math.floor(rnd(0, M + 1)), dir = Math.random() < 0.5 ? 1 : -1;
+  const along = (Math.floor(rnd(0, M)) + 0.5) * P + rnd(-6, 6);
+  if (axis === "z") return dir > 0 ? { x: k * P - 5.5, z: along, ang: 0 } : { x: k * P + 5.5, z: along, ang: Math.PI };
+  return dir > 0 ? { x: along, z: k * P + 5.5, ang: Math.PI / 2 } : { x: along, z: k * P - 5.5, ang: -Math.PI / 2 };
+}
+function placeBay(mesh, b) { mesh.position.set(b.x, 0, b.z); mesh.rotation.y = b.ang; mesh.visible = true; }
+function newTrip() {
+  const a = randBay(); let b, g = 0;
+  do { b = randBay(); } while (Math.hypot(a.x - b.x, a.z - b.z) < 110 && g++ < 60);
+  const d = Math.hypot(a.x - b.x, a.z - b.z);
+  trip = { name: NAMES[Math.floor(rnd(0, NAMES.length))], a, b, fare: Math.round((900 + d * 12) / 10) * 10, stage: "pickup", hits: 0, stars: 5, fastT: 0, fastDone: false, t: 0 };
+  placeBay(bayMeshA, a); bayMeshB.visible = false;
+}
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 3500); }
+const avg = () => S.rt.reduce((a, b) => a + b, 0) / S.rt.length;
+
+function hit(kind) {
+  if (pl.cd > 0) return;
+  pl.cd = 1.2; pl.shake = 0.5;
+  const fine = { building: 600, car: 900, ped: 4000 }[kind];
+  S.money = Math.max(0, S.money - fine);
+  if (trip) { trip.hits++; trip.stars -= kind === "ped" ? 2 : 1; }
+  toast(kind === "ped" ? `🚑 ¡Atropellaste a alguien! Multa $${fmt(fine)}.` : `💥 Choque contra ${kind === "car" ? "otro auto" : "un edificio"}. Reparación $${fmt(fine)}.`);
+}
+
+function checkPark(dt) {
+  if (!trip || (trip.stage !== "pickup" && trip.stage !== "drive")) { pl.parkT = 0; return; }
+  const bay = trip.stage === "pickup" ? trip.a : trip.b;
+  const dx = pl.x - bay.x, dz = pl.z - bay.z, s = Math.sin(bay.ang), c = Math.cos(bay.ang);
+  const along = dx * s + dz * c, lat = dx * c - dz * s, dA = wrapA(pl.h - bay.ang);
+  const inside = Math.abs(along) < 3.05 && Math.abs(lat) < 1.3 && Math.abs(dA) < 0.4;
+  if (inside && Math.abs(pl.speed) < 0.6 && pl.hb) {
+    pl.parkT += dt;
+    if (pl.parkT > 1) {
+      const score = 1 - (Math.abs(lat) / 1.3 * 0.5 + Math.abs(dA) / 0.4 * 0.5);
+      const ps = score > 0.7 ? 5 : score > 0.45 ? 4 : score > 0.25 ? 3 : 2;
+      if (ps <= 3) trip.stars -= 1;
+      pl.parkT = 0;
+      if (trip.stage === "pickup") {
+        trip.stage = "board"; trip.t = 2; bayMeshA.visible = false;
+        toast(`🅿️ Estacionaste ${ps >= 4 ? "muy bien" : "regular"} (${ps}★). ${trip.name} se está subiendo…`);
+      } else {
+        const net = Math.round(trip.fare * 0.75), stars = Math.max(1, Math.min(5, trip.stars)), tip = stars === 5 ? Math.round(trip.fare * 0.1) : 0;
+        S.money += net + tip; S.trips++; S.rt.push(stars); if (S.rt.length > 20) S.rt.shift(); save();
+        bayMeshB.visible = false;
+        toast(`✅ ${trip.name} te dio ${stars}★. Ganaste $${fmt(net)}${tip ? " + propina $" + fmt(tip) : ""}.`);
+        trip.stage = "done"; trip.t = 3;
+      }
+    }
+  } else pl.parkT = 0;
+}
+function tripTick(dt) {
+  if (!trip) return;
+  if (trip.stage === "board") { trip.t -= dt; if (trip.t <= 0) { trip.stage = "drive"; placeBay(bayMeshB, trip.b); toast(`🧍 ${trip.name} subió. Llevalo al recuadro azul.`); } }
+  else if (trip.stage === "done") { trip.t -= dt; if (trip.t <= 0) newTrip(); }
+  if ((trip.stage === "drive" || trip.stage === "pickup") && Math.abs(pl.speed) * 3.6 > 60) {
+    trip.fastT += dt;
+    if (trip.fastT > 2 && !trip.fastDone) { trip.fastDone = true; trip.stars -= 1; toast("😨 El pasajero se asustó: manejás muy rápido."); }
+  }
+}
+
+// ---------- Física ----------
+function stall() { pl.engine = false; toast("🔧 Se te ahogó el motor. Bajá una marcha y apretá F."); }
+function shift(d) {
+  const n = Math.max(0, Math.min(6, pl.gi + d));
+  if (n === 0 && Math.abs(pl.speed) > 1.5) { toast("⚙️ No podés meter marcha atrás en movimiento."); return; }
+  pl.gi = n;
+}
+function physics(dt) {
+  const g = pl.gi - 1;
+  pl.thr += ((inp.acc ? 1 : 0) - pl.thr) * Math.min(1, dt * 5);
+  pl.brk += ((inp.brk ? 1 : 0) - pl.brk) * Math.min(1, dt * 6);
+  let acc = 0;
+  if (pl.engine) {
+    if (g >= 1) {
+      const vm = VMAX[g];
+      if (pl.thr > 0.05) {
+        if (g >= 2 && pl.speed < MINS[g] * 0.7 && pl.thr > 0.5) stall();
+        else if (pl.speed < vm) acc = ACCG[g] * pl.thr * (1 - Math.max(0, pl.speed) / vm); else acc = -3;
+      } else if (pl.speed > MINS[g]) acc = -1.2;
+      if (pl.speed > vm * 1.1) acc -= 4;
+    } else if (g === -1) {
+      if (pl.thr > 0.05 && pl.speed > -4) acc = -ACCG[1] * pl.thr * 0.8; else if (pl.speed < -0.2) acc = 1.2;
+    }
+  } else if (g !== 0) acc = -Math.sign(pl.speed) * 2;
+  let v = pl.speed + acc * dt;
+  const res = (0.35 + 0.012 * v * v) * dt; v -= Math.sign(v) * Math.min(Math.abs(v), res);
+  const bd = (pl.brk * 10 + (pl.hb ? 7 : 0)) * dt;
+  v = v > 0 ? Math.max(0, v - bd) : Math.min(0, v + bd);
+  if (Math.abs(v) < 0.02 && acc === 0) v = 0;
+  pl.speed = v;
+
+  const tgt = ((inp.left ? 1 : 0) - (inp.right ? 1 : 0)) * 0.6 / (1 + Math.abs(pl.speed) / 6);
+  pl.steer += (tgt - pl.steer) * Math.min(1, dt * (tgt === 0 ? 7 : 4));
+  pl.h += pl.speed / 2.6 * Math.tan(pl.steer) * dt;
+  pl.x += Math.sin(pl.h) * pl.speed * dt; pl.z += Math.cos(pl.h) * pl.speed * dt;
+  pl.cd = Math.max(0, pl.cd - dt); pl.shake = Math.max(0, pl.shake - dt * 2);
+
+  const pts = () => [[pl.x + Math.sin(pl.h) * 1.3, pl.z + Math.cos(pl.h) * 1.3], [pl.x - Math.sin(pl.h) * 1.3, pl.z - Math.cos(pl.h) * 1.3]];
+  for (const bk of blocks) {
+    if (Math.abs(pl.x - bk.cx) > 24 || Math.abs(pl.z - bk.cz) > 24) continue;
+    for (const p of pts()) {
+      const dx = p[0] - bk.cx, dz = p[1] - bk.cz, r = 1.1;
+      const px = bk.hw + r - Math.abs(dx), pz = bk.hw + r - Math.abs(dz);
+      if (px > 0 && pz > 0) {
+        if (px < pz) pl.x += Math.sign(dx) * px; else pl.z += Math.sign(dz) * pz;
+        if (Math.abs(pl.speed) > 1.5) hit("building");
+        pl.speed *= -0.25;
+      }
+    }
+  }
+  for (const ai of ais) {
+    const q = aiPos(ai); if (Math.abs(q.x - pl.x) > 6 || Math.abs(q.z - pl.z) > 6) continue;
+    const sx = ai.axis === "z" ? 0 : Math.sign(ai.dir), sz = ai.axis === "z" ? Math.sign(ai.dir) : 0;
+    for (const p of pts()) for (const o of [-1.3, 1.3]) {
+      const ax = q.x + sx * o, az = q.z + sz * o, dx = p[0] - ax, dz = p[1] - az, d = Math.hypot(dx, dz);
+      if (d < 1.7) {
+        const k = (1.7 - d) / (d || 1); pl.x += dx * k; pl.z += dz * k;
+        if (Math.abs(pl.speed) > 1) hit("car");
+        pl.speed *= 0.3; ai.hold = 1.2;
+      }
+    }
+  }
+  for (const pd of peds) {
+    if (pd.down > 0) continue;
+    for (const p of pts()) if (Math.hypot(p[0] - pd.x, p[1] - pd.z) < 1.0 && Math.abs(pl.speed) > 1) {
+      pd.down = 6; pd.g.rotation.x = -Math.PI / 2; pd.g.position.y = 0.3; hit("ped");
+    }
+  }
+  if (pl.x < -25 || pl.x > SPAN + 25) { pl.x = Math.max(-25, Math.min(SPAN + 25, pl.x)); pl.speed *= 0.5; }
+  if (pl.z < -25 || pl.z > SPAN + 25) { pl.z = Math.max(-25, Math.min(SPAN + 25, pl.z)); pl.speed *= 0.5; }
+}
+function updAI(dt) {
+  const obs = [{ x: pl.x, z: pl.z }];
+  for (const p of peds) if (p.down <= 0) obs.push(p);
+  const base = obs.length;
+  for (const a of ais) obs.push(aiPos(a));
+  ais.forEach((ai, idx) => {
+    ai.hold = Math.max(0, ai.hold - dt);
+    let tgt = ai.hold > 0 ? 0 : ai.base;
+    for (const o of obs) {
+      if (o === obs[base + idx]) continue;
+      const lat = ai.axis === "z" ? o.x - ai.lat : o.z - ai.lat;
+      const fw = (ai.axis === "z" ? o.z - ai.a : o.x - ai.a) * ai.dir;
+      if (Math.abs(lat) < 2.4 && fw > 0) { if (fw < 8) tgt = 0; else if (fw < 18) tgt = Math.min(tgt, ai.base * 0.35); }
+    }
+    ai.v += (tgt - ai.v) * Math.min(1, dt * 2.5);
+    ai.a += ai.dir * ai.v * dt;
+    if (ai.a > SPAN + 30) ai.a = -30; if (ai.a < -30) ai.a = SPAN + 30;
+    const q = aiPos(ai); ai.g.position.set(q.x, 0, q.z); ai.g.rotation.y = ai.h;
+  });
+}
+
+// ---------- Cámara y panel ----------
+let engAud = null;
+function audio() {
+  if (!engAud) return;
+  const g = pl.gi - 1, rpm = pl.engine ? (g >= 1 ? Math.min(1.1, Math.abs(pl.speed) / VMAX[g] * 0.8 + pl.thr * 0.2 + 0.15) : 0.15 + pl.thr * 0.8) : 0;
+  engAud.o.frequency.value = 38 + rpm * 85;
+  engAud.gn.gain.value = pl.engine && !engAud.mute ? 0.03 + 0.05 * pl.thr : 0;
+}
+function rpmNow() { const g = pl.gi - 1; return pl.engine ? (g >= 1 ? Math.min(1.1, Math.abs(pl.speed) / VMAX[g] * 0.8 + pl.thr * 0.2 + 0.15) : 0.15 + pl.thr * 0.8) : 0; }
+function camUpdate() {
+  const h = pl.h, sh = (Math.random() - 0.5) * pl.shake * 0.08;
+  cam.position.set(pl.x + Math.cos(h) * 0.4 + Math.sin(h) * 0.3, 1.25, pl.z - Math.sin(h) * 0.4 + Math.cos(h) * 0.3);
+  cam.rotation.y = h + Math.PI;
+  cam.rotation.x = -0.03 * pl.brk * Math.min(1, Math.abs(pl.speed) / 10) + sh;
+  cam.rotation.z = pl.steer * Math.min(1, Math.abs(pl.speed) / 15) * 0.05 + sh;
+}
+function hudUpdate() {
+  $("spd").textContent = Math.round(Math.abs(pl.speed) * 3.6);
+  $("gear").textContent = GL[pl.gi];
+  $("rpm").style.width = Math.min(100, rpmNow() * 90) + "%";
+  $("rpm").style.background = rpmNow() > 0.95 ? "#ff5a4d" : "#06c167";
+  $("bt").style.width = pl.thr * 100 + "%"; $("bb").style.width = pl.brk * 100 + "%";
+  $("wheel").style.transform = `rotate(${-pl.steer * 520}deg)`;
+  const hb = $("lHB"); hb.textContent = pl.hb ? "Freno de mano: PUESTO" : "Freno de mano: suelto"; hb.className = pl.hb ? "on" : "";
+  const en = $("lEN"); en.textContent = pl.engine ? "Motor encendido" : "Motor apagado (F)"; en.className = pl.engine ? "ok" : "on";
+  $("stats").innerHTML = `💰 $${fmt(S.money)}<br>⭐ ${avg().toFixed(2)} · ${S.trips} viajes`;
+  let txt = "", tg = null;
+  if (!trip) txt = "Buscando pasajero…";
+  else if (trip.stage === "pickup") { tg = trip.a; txt = `Buscá a <b>${trip.name}</b>: estacioná en paralelo en el recuadro <b style="color:#06c167">verde</b>, con freno de mano.`; }
+  else if (trip.stage === "board") txt = `${trip.name} se está subiendo…`;
+  else if (trip.stage === "drive") { tg = trip.b; txt = `Llevá a <b>${trip.name}</b> al recuadro <b style="color:#3aa0ff">azul</b>. Ganás $${fmt(trip.fare * 0.75)}.`; }
+  else txt = "Viaje terminado. Buscando otro pasajero…";
+  $("obj").innerHTML = txt;
+  if (tg) {
+    const dx = tg.x - pl.x, dz = tg.z - pl.z, rel = wrapA(Math.atan2(dx, dz) - pl.h);
+    $("arrow").style.transform = `rotate(${-rel}rad)`; $("distTxt").textContent = Math.round(Math.hypot(dx, dz)) + " m";
+  } else $("distTxt").textContent = "";
+}
+
+// ---------- Controles ----------
+function toggleEngine() {
+  if (pl.engine) { pl.engine = false; return; }
+  if (Math.abs(pl.speed) > 1) { toast("Esperá a que el auto frene para arrancar."); return; }
+  pl.engine = true; toast(pl.gi === 1 ? "🔑 Motor en marcha. Metés 1ª con E y salís despacio." : "🔑 Motor en marcha.");
+}
+function act(a) { if (a === "up") shift(1); else if (a === "down") shift(-1); else if (a === "hb") { pl.hb = !pl.hb; } else if (a === "ig") toggleEngine(); }
+const KEYS = { arrowup: "acc", w: "acc", arrowdown: "brk", s: "brk", arrowleft: "left", a: "left", arrowright: "right", d: "right" };
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (KEYS[k]) { inp[KEYS[k]] = 1; e.preventDefault(); }
+  else if (e.repeat) return;
+  else if (k === "e") act("up"); else if (k === "q") act("down"); else if (k === " ") { act("hb"); e.preventDefault(); }
+  else if (k === "f") act("ig"); else if (k === "m" && engAud) engAud.mute = !engAud.mute;
+});
+addEventListener("keyup", e => { const k = KEYS[e.key.toLowerCase()]; if (k) inp[k] = 0; });
+document.querySelectorAll("[data-hold]").forEach(b => {
+  const on = v => e => { e.preventDefault(); inp[b.dataset.hold] = v; };
+  b.addEventListener("pointerdown", on(1)); b.addEventListener("pointerup", on(0)); b.addEventListener("pointerleave", on(0)); b.addEventListener("pointercancel", on(0));
+});
+document.querySelectorAll("[data-act]").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); act(b.dataset.act); }));
+$("go").addEventListener("click", () => {
+  $("start").style.display = "none"; running = true;
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), gn = ac.createGain(); o.type = "sawtooth"; gn.gain.value = 0; o.connect(gn); gn.connect(ac.destination); o.start(); engAud = { o, gn, mute: false }; } catch (e) {}
+  toast("Apretá F para arrancar el motor.");
+});
+
+// ---------- Bucle ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  updPeds(dt); updAI(dt);
+  if (running) { physics(dt); checkPark(dt); tripTick(dt); }
+  camUpdate(); hudUpdate(); audio();
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+newTrip();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
